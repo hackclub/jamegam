@@ -11,7 +11,8 @@
   // carry auth.hackclub.com or nothing). utm_source rides along as well.
   //
   // ?ref= is an optional campaign tag (e.g. /jam?ref=announcements) that lands
-  // in a new signup's signup_origin, see $lib/signupref.js.
+  // in a new signup's signup_origin, see $lib/signupref.js. ?utm_source= works
+  // the same way when there is no ?ref=.
   import { onMount } from 'svelte';
   import { JAM } from '$lib/jam.js';
   import { cleanRef } from '$lib/signupref.js';
@@ -35,7 +36,9 @@
     }
 
     const params = new URLSearchParams(location.search);
-    const ref = cleanRef(params.get('ref'));
+    // utm_source counts as a ref too, so links built for analytics (emails,
+    // mostly) still tag the signup
+    const ref = cleanRef(params.get('ref') || params.get('utm_source'));
     const email = await within(loadPrefill(), 4000, '');
     if (!email) {
       const login = new URLSearchParams({ flow: 'join' });
