@@ -74,12 +74,10 @@
   // the shirts: detailed landscape mockups, so they lead the stuff grid as
   // double-wide tiles side by side (a 156px prizemd_ sprite at 2x), and their
   // item modal gets the wide figure
-  const FEATURED = ['hcshirt', 'tshirt'];
+  const FEATURED = ['sweatshirt', 'hcshirt', 'tshirt'];
   const WIDE_FIG = new Set(FEATURED);
-  const STUFF = [
-    ...FEATURED.map((src) => PRIZE_STUFF.find((p) => p.src === src)).filter(Boolean),
-    ...PRIZE_STUFF.filter((p) => !WIDE_FIG.has(p.src))
-  ];
+  const FEATURED_ITEMS = FEATURED.map((src) => PRIZE_STUFF.find((p) => p.src === src)).filter(Boolean);
+  const STUFF = PRIZE_STUFF.filter((p) => !WIDE_FIG.has(p.src));
 
   // ---- selection state (games accumulate; prizes order straight from the modal) ----
   let gamePicks = $state([]); // srcs, up to GAME_PICK_COUNT
@@ -690,6 +688,27 @@
       <span class="gh-line" aria-hidden="true"></span>
     </div>
     <p class="gh-sub"><span class="gh-sub-t">pick any one</span></p>
+    <ul class="grid feat">
+      {#each FEATURED_ITEMS as p (p.src)}
+        <li class:big={WIDE_FIG.has(p.src)}>
+          <button
+            class="tile"
+            class:sel={currentPrizeSrc === p.src}
+            class:dim={!browseOnly && blocked(p)}
+            type="button"
+            style="--h9:url('/assets/hover9_{hoverVar[p.src] ?? 'a'}@8x.png')"
+            onclick={() => openModal(p)}
+          >
+            {#if p.fresh}<span class="fresh">new!</span>{/if}
+            <span class="thumb">
+              <img class="sd" src="/assets/prize_{imgOf(p)}.png" alt={p.alt} loading="lazy" />
+              {#if WIDE_FIG.has(p.src)}<img class="md" src="/assets/prizemd_{imgOf(p)}.png" alt="" loading="lazy" />{/if}
+            </span>
+            <span class="name">{p.name}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
     <ul class="grid stuff">
       {#each STUFF as p (p.src)}
         <li class:big={WIDE_FIG.has(p.src)}>
@@ -1606,6 +1625,26 @@
     .grid li.big .md {
       display: none;
     }
+  }
+
+  /* the three featured shirts get their own row above the stuff grid. Where it
+     fits, the row is wider than the centre column (each tile keeps the 312px
+     medium sprite at 2x); narrower, the tiles shrink with it, and under ~680px
+     the shared container query below swaps in the 1x sprite, still 3 across. */
+  .grid.feat {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    width: min(calc(1140px * var(--scale)), calc(100vw - 32px));
+    margin: 0 0 calc(12px * var(--scale)) 50%;
+    transform: translateX(-50%);
+    container-type: inline-size;
+  }
+  .grid.feat li.big {
+    grid-column: auto;
+  }
+  .grid.feat li.big .md {
+    width: 100%;
+    max-width: 312px;
   }
 
   /* every card the same size, no borders; hover paints the lumpy 9-slice bg

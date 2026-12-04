@@ -27,6 +27,8 @@ import { TSHIRT_SIZES } from './shop.js';
 // the shared apparel size group - reuse it on anything that ships in sizes so
 // the wording (and the us-sizing note) stays identical across items
 export const SIZE_OPTION = { key: 'size', label: 'size', choices: TSHIRT_SIZES, note: 'us sizing!' };
+// the printful shirts (hack club tee, jame gam long sleeve) also come in 2XL + 3XL
+export const SIZE_OPTION_XL = { ...SIZE_OPTION, choices: [...TSHIRT_SIZES, '2XL', '3XL'] };
 
 export const PRIZES = [
   { src: 'shark',           alt: 'blahaj shark plush',    name: 'blahaj plushie',         c: '#db9591', s: 118, r: -9,  href: 'https://www.ikea.com/us/en/p/blahaj-soft-toy-shark-90373590/', blurb: 'a full meter of friend (the large version) <span style="opacity:.5">ships from the us; hack club can’t cover customs. may take up to 30 days after ordering to ship</span>' },
@@ -43,12 +45,14 @@ export const PRIZES = [
   { src: 'terraria',        alt: 'Terraria',               name: 'terraria',               c: '#97db91', s: 90,  r: 7,   game: true, shopOnly: true, href: 'https://store.steampowered.com/app/105600/Terraria/', blurb: '(one of my favorite games)' },
   { src: 'duck',            alt: '150 rubber ducks',       name: '150 rubber ducks',       c: '#b991db', s: 98,  r: -6,  lead: 'that’s', blurb: 'one hundred and fifty rubber ducks. yes, really' },
   { src: 'pico8',           alt: 'PICO-8 license',         name: 'pico-8 license',         c: '#db9591', s: 120, r: 4,   href: 'https://www.lexaloffle.com/pico-8.php', blurb: 'a virtual fantasy console for making and playing tiny games, with built-in code, sprite, map, and music editors' },
+  { src: 'picotron',        alt: 'Picotron license',       name: 'picotron',               c: '#91a4db', s: 120, r: -4,  fresh: true, shopOnly: true, href: 'https://www.lexaloffle.com/picotron.php', blurb: 'pico-8’s big sibling: a fantasy workstation for making little games, with a code editor, sprite, map and sfx tools' },
   { src: 'minecraft',       alt: 'Minecraft: Java & Bedrock Edition', name: 'minecraft',   c: '#dbaf91', s: 86,  r: 8,   shopOnly: true, href: 'https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc', blurb: 'java + bedrock for pc. in case you somehow do not have it yet' },
   { src: 'levelup',         alt: 'Level Up! The Guide to Great Video Game Design (3rd ed.)', name: 'level up!', c: '#dbaf91', s: 92, r: 11, lead: 'that’s', fresh: true, shopOnly: true, href: 'https://www.wiley.com/en-us/shop/general-end-user-computing/level-up!-the-guide-to-great-video-game-design-3rd-edition-p-9781394298761', blurb: 'scott rogers on game design: level design, controls, cameras, enemies, bosses, and ui' },
   { src: 'balatro',         alt: 'Balatro',                name: 'balatro',                c: '#b991db', s: 90,  r: 8,   game: true, href: 'https://store.steampowered.com/app/2379780/Balatro/', blurb: '(one of my favorite games)'},
   { src: 'stardew',         alt: 'Stardew Valley',         name: 'stardew valley',         c: '#97db91', s: 92,  r: -10, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/413150/Stardew_Valley/' },
   { src: 'undertale',       alt: 'Undertale',              name: 'undertale',              c: '#db9591', s: 88,  r: 6,   game: true, href: 'https://store.steampowered.com/app/391540/Undertale/', blurb: '(my favorite game)' },
   { src: 'cultofthelamb',   alt: 'Cult of the Lamb',       name: 'cult of the lamb',       c: '#db9591', s: 90,  r: -8,  fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1313140/Cult_of_the_Lamb/' },
+  { src: 'ultrakill',       alt: 'ULTRAKILL',              name: 'ultrakill',              c: '#dbaf91', s: 90,  r: 9,   fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1229490/ULTRAKILL/' },
   { src: 'deltarune',       alt: 'DELTARUNE',              name: 'deltarune',              c: '#91a4db', s: 90,  r: -7,  game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1671210/DELTARUNE/', blurb: '(chapters 1+2 are free! this gets you the whole thing)' },
   { src: 'camera',          alt: 'Kodak Charmera',         name: 'kodak charmera',         c: '#db9591', s: 106, r: 6,   blockCountries: ['pakistan'], href: 'https://www.kodak.retopro.co/products/kodak-charmera-br-keychain-digital-camera-blind-box', blurb: 'a keychain-sized digital camera from kodak! takes real photos' },
   { src: 'artofgamedesign', alt: 'The Art of Game Design', name: 'the art of game design', c: '#dbaf91', s: 92,  r: 13,  lead: 'that’s', href: 'https://schellgames.com/art-of-game-design', blurb: 'a classic game design textbook, built around 100+ "lenses" for examining your gameplay' },
@@ -82,7 +86,6 @@ export const PRIZES = [
   { src: 'stylophone',      alt: 'Stylophone S-1',         name: 'stylophone s-1',         c: '#dbaf91', s: 96,  r: 9,   href: 'https://stylophone.com/product/stylophone-s-1/', blurb: 'the pocket synth you play with a stylus. an icon since 1968' },
   { src: 'pixelover',       alt: 'PixelOver',              name: 'pixelover',              c: '#91a4db', s: 86,  r: 10,  fresh: true, shopOnly: true, href: 'https://pixelover.io/', blurb: 'converts images and 3d renders into pixel art, and rigs it with bones to animate' },
   { src: 'bandcamp',        alt: 'Bandcamp gift card',     name: 'bandcamp gift card',     c: '#91a4db', s: 90,  r: 6,   shopOnly: true, href: 'https://bandcamp.com/gift_cards', blurb: '$20 for music from independent artists' },
-  { src: 'thomaswasalone',  alt: 'Thomas Was Alone',       name: 'thomas was alone',       c: '#dbaf91', s: 90,  r: 6,   game: true, shopOnly: true, href: 'https://store.steampowered.com/app/220780/Thomas_Was_Alone/' },
   { src: 'superhexagon',    alt: 'Super Hexagon',          name: 'super hexagon',          c: '#91a4db', s: 88,  r: -9,  game: true, shopOnly: true, href: 'https://store.steampowered.com/app/221640/Super_Hexagon/' },
   { src: 'hotlinemiami',    alt: 'Hotline Miami',          name: 'hotline miami',          c: '#b991db', s: 92,  r: 8,   game: true, shopOnly: true, href: 'https://store.steampowered.com/app/219150/Hotline_Miami/' },
   { src: 'mecchachameleon', alt: 'MECCHA CHAMELEON',       name: 'meccha chameleon',       c: '#97db91', s: 90,  r: 8,   fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/4704690/MECCHA_CHAMELEON/' },
@@ -92,7 +95,8 @@ export const PRIZES = [
   { src: 'endacopia',       alt: 'Endacopia',              name: 'endacopia',              c: '#b991db', s: 90,  r: 7,   fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/2684630/Endacopia/' },
   { src: 'whiteknuckle',    alt: 'White Knuckle',          name: 'white knuckle',          c: '#97db91', s: 90,  r: -9,  fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/3195790/White_Knuckle/' },
   { src: 'tshirt',          alt: 'Jame Gam t-shirt',        name: 'jame gam t-shirt',       c: '#97db91', s: 96,  r: 8,   opts: [SIZE_OPTION], blurb: 'official jame gam shirt! <a href="https://cdn.hackclub.com/01a03f1a-92dc-7fa3-a8c6-a15cd20afbf9/1.png" target="_blank" rel="noopener">size chart</a>' },
-  { src: 'hcshirt',         alt: 'Hack Club t-shirt',       name: 'hack club t-shirt',      c: '#db9591', s: 96,  r: -7,  fresh: true, opts: [SIZE_OPTION], blurb: 'a hack club shirt! "hack club" on the front, "hacker kit" on the back<br><span style="opacity:.5">ships mid november</span>' },
+  { src: 'hcshirt',         alt: 'Hack Club t-shirt',       name: 'hack club t-shirt',      c: '#db9591', s: 96,  r: -7,  fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a hack club shirt! "hack club" on the front, "hacker kit" on the back. <a href="https://cdn.hackclub.com/01a242e6-1008-76ba-8fe4-6254459cb990/hc-tshirt-size-chart-s3xl.png" target="_blank" rel="noopener">size chart</a>' },
+  { src: 'sweatshirt',      alt: 'Jame Gam sweatshirt',     name: 'jame gam sweatshirt',    c: '#b991db', s: 96,  r: 6,   fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a cozy jame gam long sleeve! <a href="https://cdn.hackclub.com/01a242de-20aa-75e7-85b1-3e79d6932093/jg-sweatshirt-size-chart.png" target="_blank" rel="noopener">size chart</a>' },
 
   // ---- winners bracket ----
   // The top-10 tier. Upgraded versions of pool prizes reuse the pool's art via
@@ -151,12 +155,12 @@ export const PRIZE_HD = new Set([
   'balatro', 'stardew', 'pizzatower', 'vampiresurvivors',
   'outerwilds', 'papersplease', 'lethalcompany', 'undertale',
   'ashorthike', 'downwell', 'inscryption', 'animalwell', 'obradinn',
-  'thomaswasalone', 'superhexagon', 'hotlinemiami', 'supermeatboy', 'crueltysquad',
+  'superhexagon', 'hotlinemiami', 'supermeatboy', 'crueltysquad',
   'silksong',
   'deltarune', 'megabonk', 'otamatone', 'ceiling', 'minecraft',
   'fangamer', 'magazine',
-  'terraria', 'omori', 'oneshot', 'bandcamp', 'tshirt', 'hcshirt', 'nektar', 'stylophone',
-  'cultofthelamb', 'deadcells', 'bindingofisaac', 'geometrydash',
+  'terraria', 'omori', 'oneshot', 'bandcamp', 'tshirt', 'hcshirt', 'sweatshirt', 'nektar', 'stylophone',
+  'cultofthelamb', 'deadcells', 'bindingofisaac', 'geometrydash', 'ultrakill',
   'mecchachameleon', 'denshattack', 'levelup', 'lpd8', 'assetforge', 'tinytraffic', 'endacopia', 'whiteknuckle',
   'tilesetter', 'pixelover', 'humblebundle', 'xppen',
   // winners bracket
