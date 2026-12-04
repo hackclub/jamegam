@@ -41,6 +41,12 @@
     const ref = cleanRef(params.get('ref') || params.get('utm_source'));
     const email = await within(loadPrefill(), 4000, '');
     if (!email) {
+      // email recipients are already on the list and many have no Hack Club
+      // account, so don't make them make one just to reach the jam
+      if (ref === 'email') {
+        location.replace(jamUrl);
+        return;
+      }
       const login = new URLSearchParams({ flow: 'join' });
       if (ref) login.set('ref', ref);
       location.replace(`/api/auth/login?${login}`);
