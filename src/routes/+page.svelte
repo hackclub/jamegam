@@ -1,5 +1,7 @@
 <script>
   import { onMount } from 'svelte';
+
+  let { data } = $props();
   import { initFit } from '$lib/viewport.js';
 
   import Logo from '$lib/components/Logo.svelte';
@@ -104,9 +106,6 @@
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  <!-- start the hero's signup count fetch with the HTML instead of after
-       hydration, so it lands while the logo animation still hides the page -->
-  <link rel="preload" href="/api/signup/count" as="fetch" crossorigin="anonymous" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="jame gam" />
@@ -151,7 +150,7 @@
       <!-- first screen / above the fold: hero + email signup are ONE block,
            centred & nudged up; the next section (ThisMonth) peeks below it. -->
       <div id="first-screen">
-        <Hero />
+        <Hero signupCount={data.signupCount} />
         <EmailSignup />
       </div>
       <ThisMonth />

@@ -2,14 +2,19 @@
   import { onMount } from 'svelte';
   import { jiggle } from '$lib/actions/jiggle.js';
 
-  // live signup total for the "[n] and counting" note by the tagline.
+  // signup total for the "[n] and counting" note by the tagline. It normally
+  // arrives in the page HTML (ISR, see routes/+page.server.js); only when that
+  // render couldn't reach Airtable does the hero fetch it after load.
   // null = not loaded (note stays hidden), so a fetch hiccup costs nothing.
-  let count = $state(null);
+  let { signupCount = null } = $props();
+  let fetched = $state(null);
+  const count = $derived(signupCount ?? fetched);
   onMount(async () => {
+    if (signupCount !== null) return;
     try {
       const res = await fetch('/api/signup/count');
       const data = await res.json();
-      if (res.ok && data.ok && Number.isFinite(data.count)) count = data.count;
+      if (res.ok && data.ok && Number.isFinite(data.count)) fetched = data.count;
     } catch {
       /* leave the note hidden */
     }
@@ -34,8 +39,8 @@
     <h1 class="sr-logo">jame gam — by hack club</h1>
 
     <!-- tagline + the "[n] and counting" note pinned to its top right (a little
-         hand-drawn arrow pointing back down-left into the line, live count from
-         /api/signup/count; hidden until the count loads). The wrapper exists so
+         hand-drawn arrow pointing back down-left into the line, count from the
+         page data, or /api/signup/count as a fallback; hidden until it loads). The wrapper exists so
          the note can anchor to the tagline box without living inside the
          jiggle-managed text node. -->
     <div class="tagline-wrap">
