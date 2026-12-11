@@ -21,11 +21,11 @@ export const JAM = {
   // `jam` label must match what shop.js flips to once review starts.
   // '' until the form exists: the "submit it here" line on the landing page
   // and /prizes hides itself.
-  submitUrl: '',
+  submitUrl: 'https://forms.hackclub.com/gamblers-jam',
   // days after endDate the submission form stays open. the help bot (nephthys)
   // reads it from /api/jam: with a submitUrl set, the form counts as open until
   // endDate + this many days. update it if a jam's window is different.
-  submitWindowDays: 4,
+  submitWindowDays: 1,
   // record id of this jam's row in the "Jams" Airtable table; new signups get
   // linked to it via the Sign Ups `jam` field. create the new jam's row each
   // month and paste its rec... id here. '' until then: signups still go

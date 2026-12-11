@@ -14,18 +14,18 @@ here's what you need to be eligible:
 - you put in effort! the bar to get a prize is low, but the point of jame gam is to reward teenagers for meaningfully improving at game development. for example, a game made purely by following a tutorial (with no additional changes) would not be rewarded
 	- if you're working on a team, this applies to your work specifically, not the game as a whole. if you work on a team, you should put enough work in that you could have made your own, smaller game in the same amount of time! 
 - you check the "i'm a teenager!" box when submitting, and enter your email
-- you fill out the hack club submission form! you'll receive a link in your email after submitting on itch.io.
+- you fill out the [hack club submission form](https://forms.hackclub.com/gamblers-jam)! we also email you the link after you submit on itch.io.
  
 each person can only get one prize, even if you make more than one game!
 
 ## what happens after the jam
 
 1. the jam ends, on december 13th
-2. you fill out the form that you receive in your email
+2. you fill out [the hack club submission form](https://forms.hackclub.com/gamblers-jam) by december 14th at noon EST (24 hours after the jam ends)
 3. we (hack club) review all the submissions! we have to hand-review *a lot* of submissions, so **this part can take up to a month**.
-5. once your game is approved, we'll email you a link to the prize shop! you'll have 1 week from that email to pick your prize
-6. you'll need to verify your identity with hack club before we can ship you your prize. you can do this at any time at <auth.hackclub.com>!
-7. we send you your prize!
+4. once your game is approved, we'll email you a link to the prize shop! you'll have 1 week from that email to pick your prize
+5. you'll need to verify your identity with hack club before we can ship you your prize. you can do this at any time at <auth.hackclub.com>!
+6. we send you your prize!
 
 if there's a problem with your game, we'll let you know via email.
 
