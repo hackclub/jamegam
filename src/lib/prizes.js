@@ -96,7 +96,7 @@ export const PRIZES = [
   { src: 'whiteknuckle',    alt: 'White Knuckle',          name: 'white knuckle',          c: '#97db91', s: 90,  r: -9,  fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/3195790/White_Knuckle/' },
   { src: 'tshirt',          alt: 'Jame Gam t-shirt',        name: 'jame gam t-shirt',       c: '#97db91', s: 96,  r: 8,   opts: [SIZE_OPTION], blurb: 'official jame gam shirt! <a href="https://cdn.hackclub.com/01a03f1a-92dc-7fa3-a8c6-a15cd20afbf9/1.png" target="_blank" rel="noopener">size chart</a>' },
   { src: 'hcshirt',         alt: 'Hack Club t-shirt',       name: 'hack club t-shirt',      c: '#db9591', s: 96,  r: -7,  fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a hack club shirt! "hack club" on the front, "hacker kit" on the back. <a href="https://cdn.hackclub.com/01a242e6-1008-76ba-8fe4-6254459cb990/hc-tshirt-size-chart-s3xl.png" target="_blank" rel="noopener">size chart</a>' },
-  { src: 'sweatshirt',      alt: 'Jame Gam sweatshirt',     name: 'jame gam sweatshirt',    c: '#b991db', s: 96,  r: 6,   fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a cozy jame gam long sleeve! <a href="https://cdn.hackclub.com/01a242de-20aa-75e7-85b1-3e79d6932093/jg-sweatshirt-size-chart.png" target="_blank" rel="noopener">size chart</a>' },
+  { src: 'sweatshirt',      alt: 'Jame Gam long sleeve',    name: 'jame gam long sleeve',   c: '#b991db', s: 96,  r: 6,   fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a cozy jame gam long sleeve! <a href="https://cdn.hackclub.com/01a242de-20aa-75e7-85b1-3e79d6932093/jg-sweatshirt-size-chart.png" target="_blank" rel="noopener">size chart</a>' },
 
   // ---- winners bracket ----
   // The top-10 tier. Upgraded versions of pool prizes reuse the pool's art via
