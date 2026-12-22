@@ -31,7 +31,7 @@ export function dueForReminder(rows, orders, now) {
   return due;
 }
 
-// PLACEHOLDER COPY, for Augie to rewrite before PICK_REMINDERS goes on.
+// The message is approved by Augie (2026-12-21).
 export const REMINDER_SUBJECT = 'pick your jame gam prize!';
 export const reminderText = (f) =>
   `hey! you haven't picked your jame gam prize yet. you have until ${closesTextFor(f.approved_dm_sent_at, f.jam)}: https://jamegam.hackclub.com/prizes`;
