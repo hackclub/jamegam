@@ -23,7 +23,7 @@ each person can only get one prize, even if you make more than one game!
 1. the jam ends, on december 13th
 2. you fill out [the hack club submission form](https://forms.hackclub.com/gamblers-jam) by december 14th at noon EST (24 hours after the jam ends)
 3. we (hack club) review all the submissions! we have to hand-review *a lot* of submissions, so **this part can take up to a month**.
-4. once your game is approved, we'll email you a link to the prize shop! you'll have 1 week from that email to pick your prize
+4. once your game is approved, we'll email you a link to the prize shop! you'll have 10 days from that email to pick your prize
 5. you'll need to verify your identity with hack club before we can ship you your prize. you can do this at any time at <auth.hackclub.com>!
 6. we send you your prize!
 

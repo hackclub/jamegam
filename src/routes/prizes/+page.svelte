@@ -440,7 +440,7 @@
                back is worse than saying nothing. reads as in-review, which is true. -->
           <p class="pbox-note">
             your {jamMonth} submission is in and being reviewed! you'll get a slack DM once it's
-            approved, then you'll have {pickWindowDays(data.jam) === 7 ? '1 week' : `${pickWindowDays(data.jam)} days`} to pick your prize :)
+            approved, then you'll have {pickWindowDays(data.jam)} days to pick your prize :)
           </p>
         {:else if data.state === 'signedout'}
           {#if data.authError}

@@ -154,17 +154,17 @@ export const GALLERY_STATUSES = ['Approved', 'Prize Only', 'No Prize'];
 // deadline that had never started. Nobody is ever locked out by a date they were
 // not told about - un-DMed means no clock, and the shop stays open for them.
 //
-// The window is per cycle: 4 days through the November 2026 cycle, 1 week from
-// the mfg gambler's jam ('2026-12') on. Cycle labels are 'YYYY-MM', so a string
+// The window is per cycle: 4 days through the November 2026 cycle, 10 days
+// from the mfg gambler's jam ('2026-12') on. Cycle labels are 'YYYY-MM', so a string
 // compare orders them. claude-workspace/approved-dm-automation.js duplicates
 // this rule (Airtable can't import from the repo); change both together.
-export const PICK_WINDOW_DAYS = 7;
+export const PICK_WINDOW_DAYS = 10;
 export const OLD_PICK_WINDOW_DAYS = 4;
-export const PICK_WINDOW_WEEK_FROM = '2026-12';
+export const PICK_WINDOW_LONG_FROM = '2026-12';
 
 /** Days this cycle's submitters get to pick after their prize DM. */
 export function pickWindowDays(jam) {
-  return jam && jam < PICK_WINDOW_WEEK_FROM ? OLD_PICK_WINDOW_DAYS : PICK_WINDOW_DAYS;
+  return jam && jam < PICK_WINDOW_LONG_FROM ? OLD_PICK_WINDOW_DAYS : PICK_WINDOW_DAYS;
 }
 
 // ---- the IDV prize gate ----
