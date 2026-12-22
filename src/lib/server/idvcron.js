@@ -8,13 +8,15 @@ const DAY = 86400000;
 
 // The day counts. A held order that never starts verifying gets the first
 // reminder FIRST_REMINDER_DAYS after it was placed, the final one
-// FINAL_REMINDER_DAYS before its deadline, and is canceled at the deadline.
+// FINAL_REMINDER_DAYS before its deadline, and is canceled at the deadline. When
+// a rejection sets the deadline, the final one goes out at once: it is how they
+// find out.
 // The deadline is HOLD_DAYS after the order was placed, pushed out to
 // RESUBMIT_GRACE_DAYS after a pending review last came back not-approved.
 // Time spent pending in HCA review never counts against anyone.
 export const FIRST_REMINDER_DAYS = 7;
 export const HOLD_DAYS = 30;
-export const RESUBMIT_GRACE_DAYS = 7;
+export const RESUBMIT_GRACE_DAYS = 10;
 export const FINAL_REMINDER_DAYS = 7;
 
 const VERIFY_LINK = '<https://auth.hackclub.com/verifications/new|auth.hackclub.com/verifications/new>';
@@ -84,6 +86,8 @@ export function decideIdv(fields, createdTime, live, now) {
       actions.push('pending-ended');
     }
     const deadline = deadlineFor(created, pendingEnded);
+    const graceDeadline = pendingEnded == null ? null : pendingEnded + RESUBMIT_GRACE_DAYS * DAY;
+    const finalFrom = deadline === graceDeadline ? pendingEnded : deadline - FINAL_REMINDER_DAYS * DAY;
     const finalAt = ms(fields.idv_final_reminder_at);
     if (now >= deadline) {
       actions.push('cancel');
@@ -91,7 +95,7 @@ export function decideIdv(fields, createdTime, live, now) {
       // after a rejection grace ran out the 30-day line would be wrong
       dm = { kind: 'cancel', ineligible: false, rejected: pendingEnded != null };
     } else if (
-      now >= deadline - FINAL_REMINDER_DAYS * DAY &&
+      now >= finalFrom &&
       (finalAt == null || (pendingEnded != null && finalAt < pendingEnded))
     ) {
       actions.push('remind2');

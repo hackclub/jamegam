@@ -48,10 +48,10 @@ export async function inviteToChannel(slackUserId) {
 // sends are gated on IDV_DMS=on: otherwise the text is only logged and nothing
 // leaves the server. Returns { sent }; throws on a Slack error so callers can
 // log it (every caller treats DMs as best-effort).
-export async function postDM(slackId, text) {
+export async function postDM(slackId, text, { on = config.slack.idvDms } = {}) {
   if (!slackId) throw new Error('postDM: no slack id');
-  if (!config.slack.idvDms) {
-    console.log(`[slack] DM not sent (IDV_DMS is not on) to ${slackId}:\n${text}`);
+  if (!on) {
+    console.log(`[slack] DM not sent (DMs are off) to ${slackId}:\n${text}`);
     return { sent: false };
   }
   const res = await fetch('https://slack.com/api/chat.postMessage', {

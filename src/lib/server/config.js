@@ -58,6 +58,11 @@ export const config = {
   // Vercel sends it as a Bearer token on every cron invocation (/api/cron/idv).
   // Unset means the cron route rejects everything, dry runs included.
   cronSecret: env.CRON_SECRET,
+  // The day 7 "you haven't picked a prize" reminder (/api/cron/pick). Only sends
+  // when exactly 'on'. LOOPS_TX_REVIEW is the Loops template ari's review emails
+  // use (subject + lines); unset means Slack only.
+  pickReminders: env.PICK_REMINDERS === 'on',
+  loopsReviewId: env.LOOPS_TX_REVIEW,
   origin: env.ORIGIN, // optional; otherwise derived from the request origin
   // Apliiq print-on-demand: used only by /prizes/track-shirt to look up a
   // t-shirt order's status. Absent creds just make that one page say tracking

@@ -55,12 +55,12 @@ describe('worked examples from PLAN.md', () => {
     expect(log).toEqual({ 10: ['pending-ended', 'remind1'] });
   });
 
-  test('pending through day 30, rejected day 34: final reminder day 34, cancel day 41', () => {
+  test('pending through day 30, rejected day 34: final reminder day 34, cancel day 44', () => {
     const { log, dms, row } = simulate((d) => (d >= 3 && d < 34 ? 'pending' : 'needs_submission'), 50);
-    expect(log).toEqual({ 34: ['pending-ended', 'remind2'], 41: ['cancel'] });
-    expect(dms[34]).toMatchObject({ kind: 'remind2', rejected: true, deadline: at(41) });
-    expect(dms[41]).toEqual({ kind: 'cancel', ineligible: false, rejected: true });
-    expect(dmText(dms[41], heldRow())).toBe(
+    expect(log).toEqual({ 34: ['pending-ended', 'remind2'], 44: ['cancel'] });
+    expect(dms[34]).toMatchObject({ kind: 'remind2', rejected: true, deadline: at(44) });
+    expect(dms[44]).toEqual({ kind: 'cancel', ineligible: false, rejected: true });
+    expect(dmText(dms[44], heldRow())).toBe(
       "your jame gam prize order (jame gam hoodie) was canceled because your identity verification needed changes and wasn't resubmitted in time. sorry!"
     );
     expect(row.idv_pending_ended_at).toBe(new Date(at(34)).toISOString());
@@ -77,8 +77,8 @@ describe('worked examples from PLAN.md', () => {
   test('final reminder re-arms when a rejection lands after day 23', () => {
     // needs_submission (final reminder day 23), submits day 25, rejected day 28
     const { log, dms } = simulate((d) => (d >= 25 && d < 28 ? 'pending' : 'needs_submission'), 40);
-    expect(log).toEqual({ 7: ['remind1'], 23: ['remind2'], 28: ['pending-ended', 'remind2'], 35: ['cancel'] });
-    expect(dms[28]).toMatchObject({ rejected: true, deadline: at(35) });
+    expect(log).toEqual({ 7: ['remind1'], 23: ['remind2'], 28: ['pending-ended', 'remind2'], 38: ['cancel'] });
+    expect(dms[28]).toMatchObject({ rejected: true, deadline: at(38) });
   });
 
   test('verifies on day 12: released, nothing after', () => {
@@ -152,7 +152,7 @@ describe('single decisions', () => {
   test('deadlineFor', () => {
     expect(deadlineFor(CREATED, null)).toBe(at(30));
     expect(deadlineFor(CREATED, at(10))).toBe(at(30));
-    expect(deadlineFor(CREATED, at(34))).toBe(at(41));
+    expect(deadlineFor(CREATED, at(34))).toBe(at(44));
   });
 });
 
@@ -165,7 +165,7 @@ describe('cancellation variant', () => {
   });
   test('grace after a rejection ran out (idv_pending_ended_at set): the needs-changes DM', () => {
     const row = heldRow({ idv_pending_ended_at: new Date(at(34)).toISOString(), idv_final_reminder_at: new Date(at(34)).toISOString() });
-    const d = decideIdv(row, created, 'needs_submission', at(41));
+    const d = decideIdv(row, created, 'needs_submission', at(44));
     expect(d.dm).toEqual({ kind: 'cancel', ineligible: false, rejected: true });
     expect(dmText(d.dm, row)).toContain("needed changes and wasn't resubmitted in time");
   });
@@ -237,7 +237,7 @@ describe('DM copy', () => {
       { kind: 'released' },
       { kind: 'remind1' },
       { kind: 'remind2', deadline: at(30), rejected: false },
-      { kind: 'remind2', deadline: at(41), rejected: true },
+      { kind: 'remind2', deadline: at(44), rejected: true },
       { kind: 'cancel', ineligible: false, rejected: false },
       { kind: 'cancel', ineligible: false, rejected: true },
       { kind: 'cancel', ineligible: true }
@@ -249,7 +249,7 @@ describe('DM copy', () => {
     }
     expect(dmText(dms[2], row)).toContain(`hold it until ${deadlineText(at(30))}.`);
     expect(dmText(dms[3], row).split('\n')[0]).toBe(
-      `your hack club identity verification was marked 'needs changes,' so your jame gam prize (jame gam hoodie) is on hold. you have until ${deadlineText(at(41))} to resubmit or your order will be canceled!`
+      `your hack club identity verification was marked 'needs changes,' so your jame gam prize (jame gam hoodie) is on hold. you have until ${deadlineText(at(44))} to resubmit or your order will be canceled!`
     );
   });
   test('deadline text is the ET calendar day', () => {
