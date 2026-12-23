@@ -24,7 +24,7 @@
   import { jiggle } from '$lib/actions/jiggle.js';
   import { rainbowBorder } from '$lib/actions/rainbowBorder.js';
   import { PRIZE_GAMES, PRIZE_STUFF, PRIZE_BRACKET, PRIZE_HD, GAME_PICK_COUNT, imgOf } from '$lib/prizes.js';
-  import { variantValues, itemBlockedIn, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
+  import { variantValues, itemBlockedIn, countryMatches, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
   import { frameVars } from '$lib/frames.js';
   import Dust from '$lib/components/Dust.svelte';
   import { replaceState } from '$app/navigation';
@@ -135,7 +135,8 @@
   const currentPrizeSrc = $derived(
     data.order?.type === 'prize' ? (PRIZE_ITEMS.find((p) => p.name === data.order.prize)?.src ?? null) : null
   );
-  // the ordered prize: a new address re-saves it, so it may need the customs box
+  // for the quiet "they ship from the US" on the sticker row (stickers come from HQ)
+  const abroad = $derived(!countryMatches(shipCountry, ['us']));
   const orderedItem = $derived(PRIZE_ITEMS.find((p) => p.src === currentPrizeSrc) ?? null);
   const pickNames = $derived(gamePicks.map((s) => PRIZE_GAMES.find((g) => g.src === s)?.name).filter(Boolean));
   // do the accumulated game picks differ from what's already ordered?
@@ -301,8 +302,7 @@
             prize: currentPrizeSrc,
             options: data.order.options,
             addressId,
-            noStickers,
-            customsOk: orderedItem ? customsOk(orderedItem) : false
+            noStickers
           }
     );
   }
@@ -917,10 +917,17 @@
               onclick={() => (noStickers = !noStickers)}
             >
               <span class="mark" aria-hidden="true">[{noStickers ? 'x' : ' '}]</span>
-              don't ship me any stickers!
+              <span
+                >don't ship me any stickers!{#if abroad}
+                  <span class="from-us">they ship from the US</span>{/if}</span
+              >
             </button>
           </div>
-          {#if orderedItem && needsCustoms(orderedItem)}{@render customsBox(orderedItem)}{/if}
+          {#if orderedItem && needsCustoms(orderedItem)}
+            <p class="m-note ships-note">
+              your prize will ship from {orderedItem.shipsFrom}; hack club can't cover customs
+            </p>
+          {/if}
           {@render errline()}
           <div class="addr-foot">
             <p class="m-note">
@@ -930,7 +937,7 @@
             <button
               class="cta"
               type="button"
-              disabled={submitting || (orderedItem && needsCustoms(orderedItem) && !customsOk(orderedItem))}
+              disabled={submitting}
               onclick={confirmAddress}
             >
               {submitting ? 'saving...' : data.order ? 'update my order!' : 'sounds good!'}
@@ -2234,6 +2241,13 @@
     margin: 0;
     color: rgba(80, 75, 73, 0.55);
     min-width: 0;
+  }
+  .ships-note {
+    padding-inline: calc(10px * var(--scale)); /* in line with the address rows */
+  }
+  .addr-row .from-us {
+    display: block;
+    opacity: 0.6;
   }
   .addr-foot {
     display: flex;
