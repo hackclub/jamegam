@@ -20,6 +20,12 @@
 //         /prizes modal. Picks land on the order row as one `variant` string
 //         ("size: L, color: navy"); see variantText in shop.js. SIZE_OPTION
 //         below is the shared apparel size group.
+//   shipsFrom  where it ships from when that isn't the person's own country, as
+//         the customs box says it. Set = anyone outside the US has to tick that
+//         box before ordering (needsCustomsOk in shop.js)
+//   madeIn  other countries it ships inside of, so no box there. printful picks
+//         the factory per order: hack club shirts to the uk came from the uk, all
+//         other countries' from the us; a long sleeve to canada came from latvia
 //   fresh  added this cycle: /prizes shows a little "new!" tag (clear these when the next batch lands)
 //   blurb one-sentence description shown in the /shop item modal
 import { TSHIRT_SIZES } from './shop.js';
@@ -31,7 +37,7 @@ export const SIZE_OPTION = { key: 'size', label: 'size', choices: TSHIRT_SIZES, 
 export const SIZE_OPTION_XL = { ...SIZE_OPTION, choices: [...TSHIRT_SIZES, '2XL', '3XL'] };
 
 export const PRIZES = [
-  { src: 'shark',           alt: 'blahaj shark plush',    name: 'blahaj plushie',         c: '#db9591', s: 118, r: -9,  href: 'https://www.ikea.com/us/en/p/blahaj-soft-toy-shark-90373590/', blurb: 'a full meter of friend (the large version) <span style="opacity:.5">ships from the us; hack club can’t cover customs. may take up to 30 days after ordering to ship</span>' },
+  { src: 'shark',           alt: 'blahaj shark plush',    name: 'blahaj plushie',         c: '#db9591', s: 118, r: -9,  href: 'https://www.ikea.com/us/en/p/blahaj-soft-toy-shark-90373590/', shipsFrom: 'the US', blurb: 'a full meter of friend (the large version) <span style="opacity:.5">ships from the us; hack club can’t cover customs. may take up to 30 days after ordering to ship</span>' },
   { src: 'hollowknight',    alt: 'Hollow Knight',         name: 'hollow knight',          c: '#dbaf91', s: 94,  r: 7,   game: true, href: 'https://store.steampowered.com/app/367520/Hollow_Knight/' },
   { src: 'silksong',        alt: 'Hollow Knight: Silksong', name: 'hollow knight: silksong', c: '#b991db', s: 92, r: -8,  game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1030300/Hollow_Knight_Silksong/' },
   { src: 'controller',      alt: '8BitDo controller',      name: '8bitdo controller',      c: '#97db91', s: 102, r: 12,  lead: 'that’s an', opts: [{ key: 'color', label: 'color', choices: ['green', 'mint', 'peach', 'purple', 'transparent black'] }], blockCountries: ['india'], href: 'https://www.8bitdo.com/ultimate-2c-wireless-controller/', blurb: 'a nice wireless controller for pc and android, with hall effect sticks and triggers' },
@@ -56,11 +62,11 @@ export const PRIZES = [
   { src: 'deltarune',       alt: 'DELTARUNE',              name: 'deltarune',              c: '#91a4db', s: 90,  r: -7,  game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1671210/DELTARUNE/', blurb: '(chapters 1+2 are free! this gets you the whole thing)' },
   { src: 'camera',          alt: 'Kodak Charmera',         name: 'kodak charmera',         c: '#db9591', s: 106, r: 6,   blockCountries: ['pakistan'], href: 'https://www.kodak.retopro.co/products/kodak-charmera-br-keychain-digital-camera-blind-box', blurb: 'a keychain-sized digital camera from kodak! takes real photos' },
   { src: 'artofgamedesign', alt: 'The Art of Game Design', name: 'the art of game design', c: '#dbaf91', s: 92,  r: 13,  lead: 'that’s', href: 'https://schellgames.com/art-of-game-design', blurb: 'a classic game design textbook, built around 100+ "lenses" for examining your gameplay' },
-  { src: 'magazine',        alt: 'Hack Club magazine',     name: 'hack club magazine',     c: '#dbaf91', s: 92,  r: 9,   shopOnly: true, href: 'https://magazine.hackclub.com/', blurb: 'the official hack club magazine! 150+ of the coolest projects hack clubbers made in 2025' },
+  { src: 'magazine',        alt: 'Hack Club magazine',     name: 'hack club magazine',     c: '#dbaf91', s: 92,  r: 9,   shopOnly: true, href: 'https://magazine.hackclub.com/', shipsFrom: 'the US', blurb: 'the official hack club magazine! 150+ of the coolest projects hack clubbers made in 2025' },
   { src: 'vampiresurvivors',alt: 'Vampire Survivors',      name: 'vampire survivors',      c: '#dbaf91', s: 90,  r: -7,  game: true, href: 'https://store.steampowered.com/app/1794680/Vampire_Survivors/' },
   { src: 'megabonk',        alt: 'Megabonk',               name: 'megabonk',               c: '#97db91', s: 90,  r: 8,   game: true, shopOnly: true, href: 'https://store.steampowered.com/app/3405340/Megabonk/', blurb: '(bonk)' },
   { src: 'bindingofisaac',  alt: 'The Binding of Isaac: Rebirth', name: 'the binding of isaac', c: '#97db91', s: 90, r: -6, lead: 'that’s', fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/250900/The_Binding_of_Isaac_Rebirth/' },
-  { src: 'thumby',          alt: 'Thumby handheld',        name: 'thumby',                 c: '#97db91', s: 96,  r: -13, opts: [{ key: 'color', label: 'color', choices: ['gray', 'clear', 'pink', 'teal'] }], blockCountries: ['india', 'pakistan'], href: 'https://thumby.us/', blurb: 'a playable game console the size of your thumbnail, programmable in python' },
+  { src: 'thumby',          alt: 'Thumby handheld',        name: 'thumby',                 c: '#97db91', s: 96,  r: -13, opts: [{ key: 'color', label: 'color', choices: ['gray', 'clear', 'pink', 'teal'] }], blockCountries: ['india', 'pakistan'], href: 'https://thumby.us/', shipsFrom: 'the US', blurb: 'a playable game console the size of your thumbnail, programmable in python' },
   { src: 'aseprite',        alt: 'Aseprite license',       name: 'aseprite license',       c: '#91a4db', s: 86,  r: -5,  lead: 'that’s an', href: 'https://www.aseprite.org/', blurb: 'the industry-standard pixel art and animation editor (i used it to draw this website)' },
   { src: 'tilesetter',      alt: 'Tilesetter',             name: 'tilesetter',             c: '#97db91', s: 86,  r: -9,  fresh: true, shopOnly: true, href: 'https://www.tilesetter.org/', blurb: 'a tileset editor that generates a full autotile set, corners and all, from a few base tiles' },
   { src: 'outerwilds',      alt: 'Outer Wilds',            name: 'outer wilds',            c: '#91a4db', s: 94,  r: 11,  game: true, href: 'https://store.steampowered.com/app/753640/Outer_Wilds/' },
@@ -94,9 +100,9 @@ export const PRIZES = [
   { src: 'tinytraffic',     alt: 'Tiny Traffic',           name: 'tiny traffic',           c: '#91a4db', s: 90,  r: -8,  fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/1445980/Tiny_Traffic/' },
   { src: 'endacopia',       alt: 'Endacopia',              name: 'endacopia',              c: '#b991db', s: 90,  r: 7,   fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/2684630/Endacopia/' },
   { src: 'whiteknuckle',    alt: 'White Knuckle',          name: 'white knuckle',          c: '#97db91', s: 90,  r: -9,  fresh: true, game: true, shopOnly: true, href: 'https://store.steampowered.com/app/3195790/White_Knuckle/' },
-  { src: 'tshirt',          alt: 'Jame Gam t-shirt',        name: 'jame gam t-shirt',       c: '#97db91', s: 96,  r: 8,   opts: [SIZE_OPTION], blurb: 'official jame gam shirt! <a href="https://cdn.hackclub.com/01a03f1a-92dc-7fa3-a8c6-a15cd20afbf9/1.png" target="_blank" rel="noopener">size chart</a>' },
-  { src: 'hcshirt',         alt: 'Hack Club t-shirt',       name: 'hack club t-shirt',      c: '#db9591', s: 96,  r: -7,  fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a hack club shirt! "hack club" on the front, "hacker kit" on the back. <a href="https://cdn.hackclub.com/01a242e6-1008-76ba-8fe4-6254459cb990/hc-tshirt-size-chart-s3xl.png" target="_blank" rel="noopener">size chart</a>' },
-  { src: 'sweatshirt',      alt: 'Jame Gam long sleeve',    name: 'jame gam long sleeve',   c: '#b991db', s: 96,  r: 6,   fresh: true, opts: [SIZE_OPTION_XL], blurb: 'a cozy jame gam long sleeve! <a href="https://cdn.hackclub.com/01a242de-20aa-75e7-85b1-3e79d6932093/jg-sweatshirt-size-chart.png" target="_blank" rel="noopener">size chart</a>' },
+  { src: 'tshirt',          alt: 'Jame Gam t-shirt',        name: 'jame gam t-shirt',       c: '#97db91', s: 96,  r: 8,   opts: [SIZE_OPTION], shipsFrom: 'the US', blurb: 'official jame gam shirt! <a href="https://cdn.hackclub.com/01a03f1a-92dc-7fa3-a8c6-a15cd20afbf9/1.png" target="_blank" rel="noopener">size chart</a>' },
+  { src: 'hcshirt',         alt: 'Hack Club t-shirt',       name: 'hack club t-shirt',      c: '#db9591', s: 96,  r: -7,  fresh: true, opts: [SIZE_OPTION_XL], shipsFrom: 'the US', madeIn: ['uk'], blurb: 'a hack club shirt! "hack club" on the front, "hacker kit" on the back. <a href="https://cdn.hackclub.com/01a242e6-1008-76ba-8fe4-6254459cb990/hc-tshirt-size-chart-s3xl.png" target="_blank" rel="noopener">size chart</a>' },
+  { src: 'sweatshirt',      alt: 'Jame Gam long sleeve',    name: 'jame gam long sleeve',   c: '#b991db', s: 96,  r: 6,   fresh: true, opts: [SIZE_OPTION_XL], shipsFrom: 'the US or EU', blurb: 'a cozy jame gam long sleeve! <a href="https://cdn.hackclub.com/01a242de-20aa-75e7-85b1-3e79d6932093/jg-sweatshirt-size-chart.png" target="_blank" rel="noopener">size chart</a>' },
 
   // ---- winners bracket ----
   // The top-10 tier. Upgraded versions of pool prizes reuse the pool's art via

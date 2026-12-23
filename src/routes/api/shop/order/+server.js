@@ -28,6 +28,7 @@ import {
   IDV_GATE_FROM,
   variantText,
   itemBlockedIn,
+  needsCustomsOk,
   closesAtFor,
   closesTextFor
 } from '$lib/shop.js';
@@ -171,6 +172,11 @@ export async function POST({ request, cookies, getClientAddress }) {
       { ok: false, error: "that prize isn't available to ship to your country! pick another one" },
       { status: 422 }
     );
+  }
+
+  // the customs box: required for anything that crosses a border to reach them
+  if (needsCustomsOk(pickedItem, addr.country) && body.customsOk !== true) {
+    return json({ ok: false, error: 'tick the box about customs first!' }, { status: 422 });
   }
 
   // carriers want a phone number on the label, so shipping requires one

@@ -110,7 +110,9 @@ export function variantValues(item, picks) {
 // "in", and so on.
 const COUNTRY_ALIASES = {
   india: ['india', 'in', 'ind', 'bharat'],
-  pakistan: ['pakistan', 'pk', 'pak']
+  pakistan: ['pakistan', 'pk', 'pak'],
+  us: ['us', 'usa', 'u.s.', 'u.s.a.', 'united states', 'united states of america'],
+  uk: ['uk', 'gb', 'gbr', 'united kingdom', 'great britain', 'england', 'scotland', 'wales', 'northern ireland']
 };
 
 /** Does this free-text country string name one of `names` (e.g. ['india'])? */
@@ -123,6 +125,16 @@ export function countryMatches(country, names) {
 /** Is `item` blocked from shipping to `country`? */
 export function itemBlockedIn(item, country) {
   return !!item?.blockCountries?.length && countryMatches(country, item.blockCountries);
+}
+
+/**
+ * Could `item` cross a border to reach `country`? Items with `shipsFrom` in
+ * prizes.js do for everyone outside the US, except in the countries they are
+ * also `madeIn`. Those orders need the customs box ticked. An unknown country
+ * counts as abroad.
+ */
+export function needsCustomsOk(item, country) {
+  return !!item?.shipsFrom && !countryMatches(country, ['us', ...(item.madeIn ?? [])]);
 }
 
 // review_status values that open the prize shop. "Prize Only" is Augie's escape

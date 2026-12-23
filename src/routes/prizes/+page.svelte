@@ -24,7 +24,7 @@
   import { jiggle } from '$lib/actions/jiggle.js';
   import { rainbowBorder } from '$lib/actions/rainbowBorder.js';
   import { PRIZE_GAMES, PRIZE_STUFF, PRIZE_BRACKET, PRIZE_HD, GAME_PICK_COUNT, imgOf } from '$lib/prizes.js';
-  import { variantValues, itemBlockedIn, listOr, pickWindowDays } from '$lib/shop.js';
+  import { variantValues, itemBlockedIn, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
   import { frameVars } from '$lib/frames.js';
   import Dust from '$lib/components/Dust.svelte';
   import { replaceState } from '$app/navigation';
@@ -126,9 +126,17 @@
     (address ?? data.addresses?.find((a) => a.primary) ?? data.addresses?.[0])?.country ?? ''
   );
   const blocked = (p) => itemBlockedIn(p, shipCountry);
+  // the customs box, for prizes that ship from another country. A tick
+  // counts for one prize + country, so changing either asks again.
+  let customsTick = $state('');
+  const customsKey = (p) => `${p.src}|${shipCountry}`;
+  const needsCustoms = (p) => needsCustomsOk(p, shipCountry);
+  const customsOk = (p) => customsTick === customsKey(p);
   const currentPrizeSrc = $derived(
     data.order?.type === 'prize' ? (PRIZE_ITEMS.find((p) => p.name === data.order.prize)?.src ?? null) : null
   );
+  // the ordered prize: a new address re-saves it, so it may need the customs box
+  const orderedItem = $derived(PRIZE_ITEMS.find((p) => p.src === currentPrizeSrc) ?? null);
   const pickNames = $derived(gamePicks.map((s) => PRIZE_GAMES.find((g) => g.src === s)?.name).filter(Boolean));
   // do the accumulated game picks differ from what's already ordered?
   const gamesDirty = $derived(
@@ -268,7 +276,14 @@
     submitting = false;
   }
   const orderPrize = (p) =>
-    placeOrder({ type: 'prize', prize: p.src, options: picksFor(p), addressId, noStickers });
+    placeOrder({
+      type: 'prize',
+      prize: p.src,
+      options: picksFor(p),
+      addressId,
+      noStickers,
+      customsOk: customsOk(p)
+    });
   const orderGames = () => placeOrder({ type: 'games', games: gamePicks, addressId, noStickers });
 
   // closing the shipping modal: with an order already placed, re-save it so
@@ -286,7 +301,8 @@
             prize: currentPrizeSrc,
             options: data.order.options,
             addressId,
-            noStickers
+            noStickers,
+            customsOk: orderedItem ? customsOk(orderedItem) : false
           }
     );
   }
@@ -632,6 +648,20 @@
   {/if}
 </main>
 
+{#snippet customsBox(p)}
+  <button
+    class="addr-row customs"
+    class:on={customsOk(p)}
+    type="button"
+    role="checkbox"
+    aria-checked={customsOk(p)}
+    onclick={() => (customsTick = customsOk(p) ? '' : customsKey(p))}
+  >
+    <span class="mark" aria-hidden="true">[{customsOk(p) ? 'x' : ' '}]</span>
+    <span>i understand this prize ships from {p.shipsFrom} and that hack club can't cover customs</span>
+  </button>
+{/snippet}
+
 <!-- the prize box's frame: the your-pick card's hand-drawn outline
      (use:rainbowBorder), filled flat light gray instead of rainbow -->
 {#snippet boxFrame()}
@@ -890,13 +920,19 @@
               don't ship me any stickers!
             </button>
           </div>
+          {#if orderedItem && needsCustoms(orderedItem)}{@render customsBox(orderedItem)}{/if}
           {@render errline()}
           <div class="addr-foot">
             <p class="m-note">
               wrong address? edit it on
               <a href="https://auth.hackclub.com/addresses" target="_blank" rel="noopener">auth.hackclub.com</a>
             </p>
-            <button class="cta" type="button" disabled={submitting} onclick={confirmAddress}>
+            <button
+              class="cta"
+              type="button"
+              disabled={submitting || (orderedItem && needsCustoms(orderedItem) && !customsOk(orderedItem))}
+              onclick={confirmAddress}
+            >
               {submitting ? 'saving...' : data.order ? 'update my order!' : 'sounds good!'}
             </button>
           </div>
@@ -1016,10 +1052,13 @@
           {:else if currentPrizeSrc === modal.p.src && optionsMatchOrder(modal.p)}
             <p class="fine">this is your current pick!</p>
           {:else}
+            {#if needsCustoms(modal.p)}{@render customsBox(modal.p)}{/if}
             <button
               class="cta"
               type="button"
-              disabled={submitting || !optionsReady(modal.p)}
+              disabled={submitting ||
+                !optionsReady(modal.p) ||
+                (needsCustoms(modal.p) && !customsOk(modal.p))}
               onclick={() => orderPrize(modal.p)}
             >
               {submitting
@@ -2237,6 +2276,15 @@
   }
   .addr-row.on {
     opacity: 1;
+  }
+  /* the customs box has to be read before the order button works, so it isn't
+     faded like an unpicked address */
+  .addr-row.customs {
+    opacity: 1;
+    max-width: 44ch;
+  }
+  .m-body:not(.addr-body) .addr-row.customs {
+    padding-inline: 0; /* lines up with the text around it */
   }
   .addr-row .mark {
     flex: none;
