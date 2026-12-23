@@ -135,7 +135,7 @@
   const currentPrizeSrc = $derived(
     data.order?.type === 'prize' ? (PRIZE_ITEMS.find((p) => p.name === data.order.prize)?.src ?? null) : null
   );
-  // for the quiet "they ship from the US" on the sticker row (stickers come from HQ)
+  // for the quiet "(stickers ship from the US!)" on the sticker row (stickers come from HQ)
   const abroad = $derived(!countryMatches(shipCountry, ['us']));
   const orderedItem = $derived(PRIZE_ITEMS.find((p) => p.src === currentPrizeSrc) ?? null);
   const pickNames = $derived(gamePicks.map((s) => PRIZE_GAMES.find((g) => g.src === s)?.name).filter(Boolean));
@@ -657,7 +657,7 @@
     aria-checked={customsOk(p)}
     onclick={() => (customsTick = customsOk(p) ? '' : customsKey(p))}
   >
-    <span class="mark" aria-hidden="true">[{customsOk(p) ? 'x' : ' '}]</span>
+    <span class="mark" aria-hidden="true"></span>
     <span>i understand this prize ships from {p.shipsFrom} and that hack club can't cover customs</span>
   </button>
 {/snippet}
@@ -903,9 +903,11 @@
                   noStickers = false;
                 }}
               >
-                <span class="mark" aria-hidden="true">[{String(a.id) === String(addressId) && !noStickers ? 'x' : ' '}]</span>
-                {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}{a.region ? `, ${a.region}` : ''}, {a.country}{#if !a.phone}
-                  <span class="no-phone">(needs a phone number!)</span>{/if}
+                <span class="mark" aria-hidden="true"></span>
+                <span
+                  >{a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}{a.region ? `, ${a.region}` : ''}, {a.country}{#if !a.phone}
+                    <span class="no-phone">(needs a phone number!)</span>{/if}</span
+                >
               </button>
             {/each}
             <button
@@ -916,10 +918,10 @@
               aria-checked={noStickers}
               onclick={() => (noStickers = !noStickers)}
             >
-              <span class="mark" aria-hidden="true">[{noStickers ? 'x' : ' '}]</span>
+              <span class="mark" aria-hidden="true"></span>
               <span
                 >don't ship me any stickers!{#if abroad}
-                  <span class="from-us">they ship from the US</span>{/if}</span
+                  <span class="from-us">(stickers ship from the US!)</span>{/if}</span
               >
             </button>
           </div>
@@ -1104,6 +1106,9 @@
     transform: translateX(-50%);
     z-index: -1; /* behind the page content (.page makes the stacking context) */
     pointer-events: none;
+    /* clip here, not just on body: phones widen the whole layout (and every
+       fixed popup with it) to fit anything poking past the right edge */
+    overflow-x: clip;
   }
   .ed {
     position: absolute;
@@ -2300,9 +2305,17 @@
   .m-body:not(.addr-body) .addr-row.customs {
     padding-inline: 0; /* lines up with the text around it */
   }
+  /* the drawn checkbox: 15x15 art at 2 css px per art px (x --scale) */
   .addr-row .mark {
     flex: none;
-    white-space: pre; /* keep the [ ] box width stable when empty */
+    align-self: flex-start;
+    width: calc(30px * var(--scale));
+    height: calc(30px * var(--scale));
+    background: url('/assets/check_off.png') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  .addr-row.on .mark {
+    background-image: url('/assets/check_on.png');
   }
   /* shipping needs a phone number on the label; flag addresses missing one */
   .addr-row .no-phone {
@@ -2361,6 +2374,77 @@
     .modal.duo .m-addr {
       align-items: center;
       text-align: center;
+    }
+    /* the page stays put behind an open popup */
+    :global(html:has(.overlay)) {
+      overflow: hidden;
+    }
+    .modal,
+    .modal:not(.duo) {
+      max-width: 100%;
+      max-height: 94svh;
+      border-width: 28px;
+      padding: 0;
+      overscroll-behavior: contain;
+    }
+    /* the x stays in reach while a long popup scrolls */
+    .modal-x {
+      position: sticky;
+      z-index: 2;
+      display: block;
+      height: 44px;
+      width: 44px;
+      padding: 0;
+      margin: 0 0 -44px auto;
+    }
+    .modal.duo .modal-x {
+      margin-bottom: calc(-44px - 14px * var(--scale)); /* and the row gap */
+    }
+    .modal.duo {
+      row-gap: calc(14px * var(--scale));
+    }
+    .modal.duo > * {
+      flex: none; /* scroll when it's tall, never squash */
+      max-width: 100%;
+    }
+    .modal .m-fig,
+    .modal.wide-fig .m-fig {
+      padding: 0 44px; /* clear of the x */
+    }
+    .modal .m-fig img,
+    .modal.wide-fig .m-fig img {
+      max-height: calc(190px * var(--scale));
+    }
+    .m-body {
+      gap: calc(15px * var(--scale));
+      padding-block: 0;
+    }
+    /* all six shirt sizes on one line */
+    .sizes {
+      gap: calc(4px * var(--scale));
+    }
+    .size {
+      min-width: 40px;
+      height: 44px;
+      padding: 0 calc(6px * var(--scale));
+    }
+    /* full-size tap targets */
+    .addr-row {
+      min-height: 44px;
+      box-sizing: border-box;
+      padding-inline: 0;
+    }
+    .ships-note {
+      padding-inline: 0;
+    }
+    .addr-foot {
+      flex-direction: column;
+      align-items: center;
+      gap: calc(18px * var(--scale));
+      text-align: center;
+    }
+    .cta {
+      min-height: 48px;
     }
   }
 </style>
