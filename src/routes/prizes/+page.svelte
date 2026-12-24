@@ -2305,16 +2305,27 @@
   .m-body:not(.addr-body) .addr-row.customs {
     padding-inline: 0; /* lines up with the text around it */
   }
-  /* the drawn checkbox: 30x30 art at 1 css px per art px (x --scale), same as the pencil */
+  /* the drawn checkbox at 1 css px per art px (x --scale), same as the pencil.
+     the art is 36x36: a 30x30 box in the bottom left, plus 6px of room for the
+     tick to poke out past the top right corner */
   .addr-row .mark {
     flex: none;
     align-self: flex-start;
+    position: relative;
     width: calc(30px * var(--scale));
     height: calc(30px * var(--scale));
+  }
+  .addr-row .mark::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 120%;
+    height: 120%;
     background: url('/assets/check_off.png') center / 100% 100% no-repeat;
     image-rendering: pixelated;
   }
-  .addr-row.on .mark {
+  .addr-row.on .mark::before {
     background-image: url('/assets/check_on.png');
   }
   /* shipping needs a phone number on the label; flag addresses missing one */
