@@ -2305,7 +2305,7 @@
   .m-body:not(.addr-body) .addr-row.customs {
     padding-inline: 0; /* lines up with the text around it */
   }
-  /* the drawn checkbox: 15x15 art at 2 css px per art px (x --scale) */
+  /* the drawn checkbox: 30x30 art at 1 css px per art px (x --scale), same as the pencil */
   .addr-row .mark {
     flex: none;
     align-self: flex-start;
