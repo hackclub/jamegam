@@ -24,7 +24,7 @@
   import { jiggle } from '$lib/actions/jiggle.js';
   import { rainbowBorder } from '$lib/actions/rainbowBorder.js';
   import { PRIZE_GAMES, PRIZE_STUFF, PRIZE_BRACKET, PRIZE_HD, GAME_PICK_COUNT, imgOf } from '$lib/prizes.js';
-  import { variantValues, itemBlockedIn, countryIn, countryNote, countryMatches, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
+  import { variantValues, itemBlockedIn, countryIn, countryMatches, needsCustomsOk, pickWindowDays } from '$lib/shop.js';
   import { frameVars } from '$lib/frames.js';
   import Dust from '$lib/components/Dust.svelte';
   import { replaceState } from '$app/navigation';
@@ -87,6 +87,7 @@
   let optionPicks = $state({});
   let addressId = $state(null);
   let noStickers = $state(false); // "don't ship me any stickers!" - mail me nothing
+  let showCountries = $state(false); // the "some countries" list in a prize's popup
   let modal = $state(null); // null | {kind:'item'|'game', p} | {kind:'games-confirm'|'address'}
   let modalEl = $state(null);
   let submitting = $state(false);
@@ -174,6 +175,7 @@
   );
 
   function openModal(p) {
+    showCountries = false;
     errorMsg = '';
     modal = { kind: p.game ? 'game' : 'item', p };
   }
@@ -993,14 +995,23 @@
             <p class="m-info">{@html modal.p.blurb}</p>
           {/if}
           {#if modal.kind === 'item' && modal.p.blockCountries?.length && (browseOnly || blocked(modal.p))}
-            <!-- signed in, name only their country; signed out, list them all -->
-            <p class="m-unavailable">
-              not available in {listOr(
-                browseOnly ? modal.p.blockCountries : [countryIn(shipCountry, modal.p.blockCountries)]
-              )} :(
-            </p>
-          {:else if modal.kind === 'item' && !browseOnly && countryNote(modal.p, shipCountry)}
-            <p class="m-note">{countryNote(modal.p, shipCountry)}</p>
+            <!-- signed in, name only their country; signed out, the list is a click away -->
+            {#if !browseOnly}
+              <p class="m-unavailable">
+                not available in {countryIn(shipCountry, modal.p.blockCountries)} :(
+              </p>
+            {:else if modal.p.blockCountries.length === 1}
+              <p class="m-unavailable">not available in {modal.p.blockCountries[0]}</p>
+            {:else}
+              <p class="m-unavailable">
+                not available in <button
+                  type="button"
+                  class="m-countries"
+                  aria-expanded={showCountries}
+                  onclick={() => (showCountries = !showCountries)}>some countries</button
+                >{#if showCountries}<span class="m-country-list">{modal.p.blockCountries.join(', ')}</span>{/if}
+              </p>
+            {/if}
           {/if}
           {#if modal.kind === 'game'}
             <p class="m-note">instead of one prize, you can grab {GAME_PICK_COUNT} indie games.</p>
@@ -2229,6 +2240,22 @@
     line-height: 1.3;
     color: rgba(80, 75, 73, 0.55);
     max-width: 34ch;
+  }
+  .m-countries {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: rgba(80, 75, 73, 0.3);
+  }
+  .m-countries:hover {
+    text-decoration-color: rgba(80, 75, 73, 0.65);
+  }
+  .m-country-list {
+    display: block;
   }
   .m-note {
     margin: 0;
