@@ -24,7 +24,7 @@
   import { jiggle } from '$lib/actions/jiggle.js';
   import { rainbowBorder } from '$lib/actions/rainbowBorder.js';
   import { PRIZE_GAMES, PRIZE_STUFF, PRIZE_BRACKET, PRIZE_HD, GAME_PICK_COUNT, imgOf } from '$lib/prizes.js';
-  import { variantValues, itemBlockedIn, countryMatches, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
+  import { variantValues, itemBlockedIn, countryIn, countryNote, countryMatches, needsCustomsOk, listOr, pickWindowDays } from '$lib/shop.js';
   import { frameVars } from '$lib/frames.js';
   import Dust from '$lib/components/Dust.svelte';
   import { replaceState } from '$app/navigation';
@@ -126,6 +126,10 @@
     (address ?? data.addresses?.find((a) => a.primary) ?? data.addresses?.[0])?.country ?? ''
   );
   const blocked = (p) => itemBlockedIn(p, shipCountry);
+  // anything they can't get goes to the end of the grid
+  const stuff = $derived(
+    browseOnly ? STUFF : [...STUFF.filter((p) => !blocked(p)), ...STUFF.filter(blocked)]
+  );
   // the customs box, for prizes that ship from another country. A tick
   // counts for one prize + country, so changing either asks again.
   let customsTick = $state('');
@@ -740,7 +744,7 @@
       {/each}
     </ul>
     <ul class="grid stuff">
-      {#each STUFF as p (p.src)}
+      {#each stuff as p (p.src)}
         <li class:big={WIDE_FIG.has(p.src)}>
           <button
             class="tile"
@@ -989,7 +993,14 @@
             <p class="m-info">{@html modal.p.blurb}</p>
           {/if}
           {#if modal.kind === 'item' && modal.p.blockCountries?.length && (browseOnly || blocked(modal.p))}
-            <p class="m-unavailable">not available in {listOr(modal.p.blockCountries)} :(</p>
+            <!-- signed in, name only their country; signed out, list them all -->
+            <p class="m-unavailable">
+              not available in {listOr(
+                browseOnly ? modal.p.blockCountries : [countryIn(shipCountry, modal.p.blockCountries)]
+              )} :(
+            </p>
+          {:else if modal.kind === 'item' && !browseOnly && countryNote(modal.p, shipCountry)}
+            <p class="m-note">{countryNote(modal.p, shipCountry)}</p>
           {/if}
           {#if modal.kind === 'game'}
             <p class="m-note">instead of one prize, you can grab {GAME_PICK_COUNT} indie games.</p>
@@ -2211,12 +2222,12 @@
   .m-link + .m-info {
     margin-top: calc(-6px * var(--scale));
   }
-  /* the country-block note, sitting just under the blurb - fainter/greyer than
-     the blurb so it reads as a quiet caveat, not part of the pitch */
+  /* the country-block note, sitting just under the blurb: greyer than the blurb,
+     but readable, since it's the only reason there's no order button */
   .m-unavailable {
     margin: calc(4px * var(--scale)) 0 0;
     line-height: 1.3;
-    color: rgba(80, 75, 73, 0.4);
+    color: rgba(80, 75, 73, 0.55);
     max-width: 34ch;
   }
   .m-note {

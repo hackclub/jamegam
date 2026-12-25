@@ -114,6 +114,7 @@ const COUNTRY_ALIASES = {
   argentina: ['argentina', 'ar', 'arg'],
   brazil: ['brazil', 'brasil', 'br', 'bra'],
   canada: ['canada', 'ca', 'can'],
+  china: ['china', 'cn', 'chn', "people's republic of china"],
   colombia: ['colombia', 'co', 'col'],
   'costa rica': ['costa rica', 'cr', 'cri'],
   croatia: ['croatia', 'hr', 'hrv', 'hrvatska'],
@@ -121,14 +122,18 @@ const COUNTRY_ALIASES = {
   greece: ['greece', 'gr', 'grc'],
   indonesia: ['indonesia', 'id', 'idn'],
   italy: ['italy', 'it', 'ita', 'italia'],
+  latvia: ['latvia', 'lv', 'lva'],
   malaysia: ['malaysia', 'my', 'mys'],
+  mexico: ['mexico', 'méxico', 'mx', 'mex'],
   'new zealand': ['new zealand', 'nz', 'nzl', 'aotearoa'],
+  philippines: ['philippines', 'the philippines', 'ph', 'phl'],
   qatar: ['qatar', 'qa', 'qat'],
   'saudi arabia': ['saudi arabia', 'sa', 'sau', 'ksa', 'kingdom of saudi arabia'],
   singapore: ['singapore', 'sg', 'sgp'],
   'south africa': ['south africa', 'za', 'zaf'],
   'south korea': ['south korea', 'kr', 'kor', 'korea', 'republic of korea', 'korea, republic of'],
   venezuela: ['venezuela', 've', 'ven', 'venezuela, bolivarian republic of'],
+  uae: ['uae', 'u.a.e.', 'ae', 'are', 'united arab emirates'],
   us: ['us', 'usa', 'u.s.', 'u.s.a.', 'united states', 'united states of america'],
   uk: ['uk', 'gb', 'gbr', 'united kingdom', 'great britain', 'england', 'scotland', 'wales', 'northern ireland']
 };
@@ -138,6 +143,17 @@ export function countryMatches(country, names) {
   const c = String(country || '').trim().toLowerCase();
   if (!c) return false;
   return names.some((name) => (COUNTRY_ALIASES[name] ?? [name]).includes(c));
+}
+
+/** The entry of `names` this free-text country is, or undefined. */
+export function countryIn(country, names) {
+  return (names ?? []).find((name) => countryMatches(country, [name]));
+}
+
+/** What's different about `item` for people in `country`, if anything. */
+export function countryNote(item, country) {
+  const name = countryIn(country, Object.keys(item?.countryNotes ?? {}));
+  return name ? item.countryNotes[name] : '';
 }
 
 /** Is `item` blocked from shipping to `country`? */
