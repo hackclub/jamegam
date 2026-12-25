@@ -988,7 +988,7 @@
           {#if modal.p.blurb}
             <p class="m-info">{@html modal.p.blurb}</p>
           {/if}
-          {#if modal.kind === 'item' && modal.p.blockCountries?.length}
+          {#if modal.kind === 'item' && modal.p.blockCountries?.length && (browseOnly || blocked(modal.p))}
             <p class="m-unavailable">not available in {listOr(modal.p.blockCountries)} :(</p>
           {/if}
           {#if modal.kind === 'game'}
