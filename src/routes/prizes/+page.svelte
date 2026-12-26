@@ -110,7 +110,14 @@
   }
   if (data.order?.noStickers) noStickers = true;
   if (data.addresses?.length) {
-    addressId = (data.addresses.find((a) => a.primary) || data.addresses[0]).id;
+    // an order keeps the address it was placed with; otherwise start on the primary
+    const on = data.order?.address;
+    const same = (a) => ['line1', 'postal', 'country'].every((k) => (a[k] || '') === (on[k] || ''));
+    addressId = (
+      (on && data.addresses.find(same)) ||
+      data.addresses.find((a) => a.primary) ||
+      data.addresses[0]
+    ).id;
   }
   // fresh shopper: open on the shipping question, so every later modal can
   // skip the address picker entirely

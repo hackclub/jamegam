@@ -166,8 +166,11 @@ export async function POST({ request, cookies, getClientAddress }) {
     );
   }
   // some prizes are too pricey to source/ship to certain countries - reject the
-  // pick here too, so the UI's dimmed tile can't just be worked around
-  if (itemBlockedIn(pickedItem, addr.country)) {
+  // pick here too, so the UI's dimmed tile can't just be worked around. An order
+  // already placed for that prize and country can still be edited (stickers etc).
+  const samePrize = !!pickedItem && existing?.fields?.prize === pickedItem.name;
+  const unchanged = samePrize && existing.fields.country === addr.country;
+  if (!unchanged && itemBlockedIn(pickedItem, addr.country)) {
     return json(
       { ok: false, error: "that prize isn't available to ship to your country! pick another one" },
       { status: 422 }
@@ -177,7 +180,6 @@ export async function POST({ request, cookies, getClientAddress }) {
   // the customs box: required to pick anything that crosses a border to reach
   // them. Re-saving the same prize (a new address) isn't a pick; the shipping
   // popup carries a note about it instead.
-  const samePrize = !!pickedItem && existing?.fields?.prize === pickedItem.name;
   if (!samePrize && needsCustomsOk(pickedItem, addr.country) && body.customsOk !== true) {
     return json({ ok: false, error: 'tick the box about customs first!' }, { status: 422 });
   }
