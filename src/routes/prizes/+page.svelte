@@ -250,7 +250,7 @@
   const countdown = $derived.by(() => {
     if (!data.closesAt) return '';
     const s = Math.max(0, Math.floor((Date.parse(data.closesAt) - now) / 1000));
-    const unit = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const unit = (n, w) => `${n}\u00a0${w}${n === 1 ? '' : 's'}`; // "3 hours" never splits
     const parts = [];
     if (s >= 86400) parts.push(unit(Math.floor(s / 86400), 'day'));
     if (s >= 3600) parts.push(unit(Math.floor((s % 86400) / 3600), 'hour'));
@@ -607,9 +607,10 @@
             <p class="ship-note">
               {#if !shown.noStickers}shipping to{/if}
               <button class="addr-edit" type="button" onclick={openAddress}>
-                {shown.noStickers
-                  ? 'not shipping you any stickers'
-                  : `${address.line1}, ${address.city}`}<img class="pencil" src="/assets/pencil.png" alt="" />
+                {@render withIcon(
+                  shown.noStickers ? 'not shipping you any stickers' : `${address.line1}, ${address.city}`,
+                  'pencil'
+                )}
               </button>
             </p>
           {/if}
@@ -643,9 +644,12 @@
               <p class="fine">
                 {#if !shown.noStickers}ships to:{/if}
                 <button class="addr-edit" type="button" onclick={openAddress}>
-                  {shown.noStickers
-                    ? 'not shipping you any stickers'
-                    : `${data.order.address.line1}, ${data.order.address.city}, ${data.order.address.country}`}<img class="pencil" src="/assets/pencil.png" alt="" />
+                  {@render withIcon(
+                    shown.noStickers
+                      ? 'not shipping you any stickers'
+                      : `${data.order.address.line1}, ${data.order.address.city}, ${data.order.address.country}`,
+                    'pencil'
+                  )}
                 </button>
               </p>
               {#if browsing}
@@ -659,7 +663,7 @@
           {#if data.order.idvHeld}{@render heldBanner()}{/if}
           {#if !browsing}
             <button class="go picked-change" type="button" onclick={() => (browsing = true)}>
-              change my pick<img class="chev" src="/assets/chevron.png" alt="" />
+              {@render withIcon('change my pick', 'chevron')}
             </button>
           {/if}
         </section>
@@ -680,10 +684,17 @@
   {#if data.me}
     <p class="who-bottom">
       signed in as {data.me.email}
-      <a href="/api/auth/logout">sign out</a>
+      <a class="keep" href="/api/auth/logout">sign out</a>
     </p>
   {/if}
 </main>
+
+<!-- the icon stays on the same line as the last word, however the text wraps -->
+{#snippet withIcon(text, icon)}
+  {@const cut = text.trimEnd().lastIndexOf(' ') + 1}{text.slice(0, cut)}<span class="keep"
+    >{text.slice(cut).trimEnd()}<img class={icon} src="/assets/{icon}.png" alt="" /></span
+  >
+{/snippet}
 
 <!-- the hidden copy has the widest digits, so the line (and the box around it)
      doesn't change size as it ticks -->
@@ -763,7 +774,7 @@
 {#snippet prizeGrids()}
   <p class="suggest-note suggest-top">
     you can suggest prizes using
-    <a href="https://forms.hackclub.com/jame-gam-prize-suggestion" target="_blank" rel="noopener">this form</a>!
+    <a class="keep" href="https://forms.hackclub.com/jame-gam-prize-suggestion" target="_blank" rel="noopener">this form</a>!
   </p>
   <!-- everyone but US addresses; signed out counts as abroad -->
   {#if abroad}
@@ -901,7 +912,7 @@
 
   <p class="suggest-note">
     don't see anything you like?
-    <a href="https://forms.hackclub.com/jame-gam-prize-suggestion" target="_blank" rel="noopener">suggest a prize!</a>
+    <a class="keep" href="https://forms.hackclub.com/jame-gam-prize-suggestion" target="_blank" rel="noopener">suggest a prize!</a>
   </p>
 {/snippet}
 
@@ -950,7 +961,7 @@
             <p class="m-name">shipping</p>
             <p class="addr-who">
               signed in as {data.me.email} -
-              <a href="/api/auth/logout">not you?</a>
+              <a class="keep" href="/api/auth/logout">not you?</a>
             </p>
           </div>
           <div class="addr-list" role="radiogroup" aria-label="shipping address">
@@ -1311,6 +1322,10 @@
   .cd-time {
     color: var(--ink);
   }
+  /* stays on one line */
+  .keep {
+    white-space: nowrap;
+  }
   /* takes up its space, shows nothing */
   .off {
     visibility: hidden;
@@ -1413,7 +1428,7 @@
     color: var(--ink);
     text-decoration-color: rgba(80, 75, 73, 0.3);
   }
-  .chev {
+  .chevron {
     height: calc(10px * var(--scale));
     width: auto;
     aspect-ratio: 23 / 13;
