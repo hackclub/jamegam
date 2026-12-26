@@ -24,6 +24,7 @@
   import { jiggle } from '$lib/actions/jiggle.js';
   import { rainbowBorder } from '$lib/actions/rainbowBorder.js';
   import { PRIZE_GAMES, PRIZE_STUFF, PRIZE_BRACKET, PRIZE_HD, GAME_PICK_COUNT, imgOf } from '$lib/prizes.js';
+  import SIZES from '$lib/prize-sizes.json';
   import { variantValues, itemBlockedIn, countryIn, countryMatches, needsCustomsOk, pickWindowDays } from '$lib/shop.js';
   import { frameVars } from '$lib/frames.js';
   import Dust from '$lib/components/Dust.svelte';
@@ -125,7 +126,17 @@
     modal = { kind: 'address' };
   }
 
-  const address = $derived(data.addresses?.find((a) => String(a.id) === String(addressId)) ?? null);
+  // the page behind the shipping popup keeps showing what was picked when it
+  // opened, so the prizes don't jump around under it
+  let before = $state.raw({ addressId, noStickers });
+  function openAddress() {
+    before = { addressId, noStickers };
+    modal = { kind: 'address' };
+  }
+  const shown = $derived(modal?.kind === 'address' ? before : { addressId, noStickers });
+
+  const findAddress = (id) => data.addresses?.find((a) => String(a.id) === String(id)) ?? null;
+  const address = $derived(findAddress(shown.addressId));
   // some prizes are too pricey to source/ship to certain countries (see
   // blockCountries in prizes.js). Key off the chosen shipping address, falling
   // back to the primary/first so it's decided even before the address modal
@@ -148,7 +159,10 @@
     data.order?.type === 'prize' ? (PRIZE_ITEMS.find((p) => p.name === data.order.prize)?.src ?? null) : null
   );
   // for the quiet "(stickers ship from the US!)" on the sticker row (stickers come from HQ)
-  const abroad = $derived(!countryMatches(shipCountry, ['us']));
+  const isAbroad = (country) => !countryMatches(country, ['us']);
+  const abroad = $derived(isAbroad(shipCountry));
+  // same, inside the shipping popup, for the address picked there
+  const pickedCountry = $derived(findAddress(addressId)?.country ?? shipCountry);
   const orderedItem = $derived(PRIZE_ITEMS.find((p) => p.src === currentPrizeSrc) ?? null);
   const pickNames = $derived(gamePicks.map((s) => PRIZE_GAMES.find((g) => g.src === s)?.name).filter(Boolean));
   // do the accumulated game picks differ from what's already ordered?
@@ -211,6 +225,16 @@
   const hdSrc = (x) => {
     const art = imgOf(x);
     return `/assets/${PRIZE_HD.has(art) ? 'prizehd_' : 'prize_'}${art}.png`;
+  };
+
+  // an image's own size, for holding its space until it loads
+  const sizeOf = (file) => {
+    const [width, height] = SIZES[file] ?? [];
+    return { width, height };
+  };
+  const figStyle = (src) => {
+    const { width: w, height: h } = sizeOf(src.slice('/assets/'.length, -'.png'.length));
+    return w ? `--w:${w}px;aspect-ratio:${w}/${h}` : '';
   };
 
   // a stable "random" tilt per prize for the your-pick card (hash of the src,
@@ -576,14 +600,14 @@
           {@render boxFrame()}
           {#if data.closesAt}
             <p class="pbox-note countdown">
-              you have <span class="cd-time">{countdown}</span> to pick your prize!
+              {@render timeLeft()}
             </p>
           {/if}
           {#if address}
             <p class="ship-note">
-              {#if !noStickers}shipping to{/if}
-              <button class="addr-edit" type="button" onclick={() => (modal = { kind: 'address' })}>
-                {noStickers
+              {#if !shown.noStickers}shipping to{/if}
+              <button class="addr-edit" type="button" onclick={openAddress}>
+                {shown.noStickers
                   ? 'not shipping you any stickers'
                   : `${address.line1}, ${address.city}`}<img class="pencil" src="/assets/pencil.png" alt="" />
               </button>
@@ -617,9 +641,9 @@
                   : data.order.prize + (orderedVariant ? ` (${orderedVariant})` : '')}
               </p>
               <p class="fine">
-                {#if !noStickers}ships to:{/if}
-                <button class="addr-edit" type="button" onclick={() => (modal = { kind: 'address' })}>
-                  {noStickers
+                {#if !shown.noStickers}ships to:{/if}
+                <button class="addr-edit" type="button" onclick={openAddress}>
+                  {shown.noStickers
                     ? 'not shipping you any stickers'
                     : `${data.order.address.line1}, ${data.order.address.city}, ${data.order.address.country}`}<img class="pencil" src="/assets/pencil.png" alt="" />
                 </button>
@@ -628,7 +652,7 @@
                 <p class="fine">you can switch your pick below before we get around to fulfilling it ;)</p>
               {/if}
               {#if data.closesAt}
-                <p class="fine">you have <span class="cd-time">{countdown}</span> to pick your prize!</p>
+                <p class="fine">{@render timeLeft()}</p>
               {/if}
             </div>
           </div>
@@ -660,6 +684,23 @@
     </p>
   {/if}
 </main>
+
+<!-- the hidden copy has the widest digits, so the line (and the box around it)
+     doesn't change size as it ticks -->
+{#snippet timeLeft()}
+  <span class="cd">
+    <span class="off" aria-hidden="true">you have {countdown.replace(/\d+/g, '00').replace(/(day|hour|minute|second)\b/g, '$1s')} to pick your prize!</span>
+    <span>you have <span class="cd-time">{countdown}</span> to pick your prize!</span>
+  </span>
+{/snippet}
+
+<!-- both labels share one spot, so the button doesn't shrink while it saves -->
+{#snippet busyLabel(label, busy)}
+  <span class="swap">
+    <span class:off={submitting}>{label}</span>
+    <span class:off={!submitting}>{busy}</span>
+  </span>
+{/snippet}
 
 {#snippet customsBox(p)}
   <button
@@ -753,7 +794,7 @@
             {#if p.fresh}<span class="fresh">new!</span>{/if}
             <span class="thumb">
               <img class="sd" src="/assets/prize_{imgOf(p)}.png" alt={p.alt} loading="lazy" />
-              {#if WIDE_FIG.has(p.src)}<img class="md" src="/assets/prizemd_{imgOf(p)}.png" alt="" loading="lazy" />{/if}
+              {#if WIDE_FIG.has(p.src)}<img class="md" src="/assets/prizemd_{imgOf(p)}.png" alt="" loading="lazy" {...sizeOf(`prizemd_${imgOf(p)}`)} />{/if}
             </span>
             <span class="name">{p.name}</span>
           </button>
@@ -774,7 +815,7 @@
             {#if p.fresh}<span class="fresh">new!</span>{/if}
             <span class="thumb">
               <img class="sd" src="/assets/prize_{imgOf(p)}.png" alt={p.alt} loading="lazy" />
-              {#if WIDE_FIG.has(p.src)}<img class="md" src="/assets/prizemd_{imgOf(p)}.png" alt="" loading="lazy" />{/if}
+              {#if WIDE_FIG.has(p.src)}<img class="md" src="/assets/prizemd_{imgOf(p)}.png" alt="" loading="lazy" {...sizeOf(`prizemd_${imgOf(p)}`)} />{/if}
             </span>
             <span class="name">{p.name}</span>
           </button>
@@ -942,13 +983,14 @@
             >
               <span class="mark" aria-hidden="true"></span>
               <span
-                >don't ship me any stickers!{#if abroad}
-                  <span class="from-us">(stickers ship from the US!)</span>{/if}</span
+                >don't ship me any stickers!{#if data.addresses.some((a) => isAbroad(a.country))}
+                  <!-- hidden, not removed, for a US address: the popup keeps its size -->
+                  <span class="from-us" class:off={!isAbroad(pickedCountry)}>(stickers ship from the US!)</span>{/if}</span
               >
             </button>
           </div>
-          {#if orderedItem && needsCustoms(orderedItem)}
-            <p class="m-note ships-note">
+          {#if orderedItem && data.addresses.some((a) => needsCustomsOk(orderedItem, a.country))}
+            <p class="m-note ships-note" class:off={!needsCustomsOk(orderedItem, pickedCountry)}>
               your prize will ship from {orderedItem.shipsFrom}; hack club can't cover customs
             </p>
           {/if}
@@ -964,7 +1006,7 @@
               disabled={submitting}
               onclick={confirmAddress}
             >
-              {submitting ? 'saving...' : data.order ? 'update my order!' : 'sounds good!'}
+              {@render busyLabel(data.order ? 'update my order!' : 'sounds good!', 'saving...')}
             </button>
           </div>
         </div>
@@ -998,14 +1040,18 @@
           <p class="m-name">your {GAME_PICK_COUNT} games</p>
           <div class="m-games">
             {#each gamePicks as src (src)}
-              <img src="/assets/prize_{imgOf(src)}.png" alt={PRIZE_GAMES.find((g) => g.src === src)?.name} />
+              <img
+                src="/assets/prize_{imgOf(src)}.png"
+                alt={PRIZE_GAMES.find((g) => g.src === src)?.name}
+                style={figStyle(`/assets/prize_${imgOf(src)}.png`)}
+              />
             {/each}
           </div>
           <p class="m-info">{pickNames.join(', ')}</p>
           {@render errline()}
           <div class="m-actions">
             <button class="cta" type="button" disabled={submitting} onclick={orderGames}>
-              {submitting ? 'ordering...' : `order these ${GAME_PICK_COUNT}!`}
+              {@render busyLabel(`order these ${GAME_PICK_COUNT}!`, 'ordering...')}
             </button>
             <button class="go quiet" type="button" disabled={submitting} onclick={closeModal}>
               let me keep thinking
@@ -1014,7 +1060,9 @@
         </div>
       {:else}
         <!-- item step: big product shot on the left, info stack on the right -->
-        <span class="m-fig"><img src={hdSrc(modal.p.src)} alt={modal.p.alt} /></span>
+        <span class="m-fig"
+          ><img src={hdSrc(modal.p.src)} alt={modal.p.alt} style={figStyle(hdSrc(modal.p.src))} /></span
+        >
         <div class="m-body">
           <p class="m-name">{modal.p.name}</p>
           {#if modal.p.href}
@@ -1132,13 +1180,14 @@
                 (needsCustoms(modal.p) && !customsOk(modal.p))}
               onclick={() => orderPrize(modal.p)}
             >
-              {submitting
-                ? 'ordering...'
-                : currentPrizeSrc === modal.p.src
+              {@render busyLabel(
+                currentPrizeSrc === modal.p.src
                   ? `update the ${modal.p.opts.map((g) => g.label).join(' + ')}!`
                   : data.order
                     ? 'switch my pick to this!'
-                    : 'get this one!'}
+                    : 'get this one!',
+                'ordering...'
+              )}
             </button>
           {/if}
         </div>
@@ -1262,6 +1311,18 @@
   .cd-time {
     color: var(--ink);
   }
+  /* takes up its space, shows nothing */
+  .off {
+    visibility: hidden;
+  }
+  .cd,
+  .swap {
+    display: inline-grid;
+  }
+  .cd > *,
+  .swap > * {
+    grid-area: 1 / 1;
+  }
   /* where things ship, small and quiet under the intro; reopens the modal */
   /* faded via color (not opacity) so the accent links inside stay full red */
   .ship-note {
@@ -1338,6 +1399,7 @@
   .pencil {
     height: calc(19px * var(--scale));
     width: auto;
+    aspect-ratio: 19 / 21;
     image-rendering: pixelated;
     display: inline-block;
     vertical-align: baseline;
@@ -1354,6 +1416,7 @@
   .chev {
     height: calc(10px * var(--scale));
     width: auto;
+    aspect-ratio: 23 / 13;
     image-rendering: pixelated;
     display: inline-block;
     vertical-align: calc(1px * var(--scale));
@@ -2277,6 +2340,7 @@
     display: inline-block;
     width: calc(18px * var(--scale));
     height: auto;
+    aspect-ratio: 18 / 17;
     margin-left: calc(8px * var(--scale));
     vertical-align: -0.05em;
     opacity: 0.75;
@@ -2421,7 +2485,8 @@
     width: calc(30px * var(--scale));
     height: calc(30px * var(--scale));
   }
-  .addr-row .mark::before {
+  .addr-row .mark::before,
+  .addr-row .mark::after {
     content: '';
     position: absolute;
     left: 0;
@@ -2431,8 +2496,16 @@
     background: url('/assets/check_off.png') center / 100% 100% no-repeat;
     image-rendering: pixelated;
   }
-  .addr-row.on .mark::before {
+  /* the ticked art is always loaded, so the first tick doesn't blink */
+  .addr-row .mark::after {
     background-image: url('/assets/check_on.png');
+    opacity: 0;
+  }
+  .addr-row.on .mark::before {
+    opacity: 0;
+  }
+  .addr-row.on .mark::after {
+    opacity: 1;
   }
   /* shipping needs a phone number on the label; flag addresses missing one */
   .addr-row .no-phone {
@@ -2446,6 +2519,7 @@
     gap: calc(20px * var(--scale));
   }
   .m-games img {
+    width: var(--w, auto);
     max-height: calc(90px * var(--scale));
     max-width: calc(120px * var(--scale));
   }
@@ -2531,6 +2605,8 @@
     .modal .m-fig img,
     .modal.wide-fig .m-fig img {
       max-height: calc(190px * var(--scale));
+      width: var(--w, 100%); /* its natural size, known before it loads */
+      max-width: 100%;
     }
     .m-body {
       gap: calc(15px * var(--scale));
