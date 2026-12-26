@@ -596,7 +596,7 @@
            prize DM has gone out has one) + where it ships. Once there's an
            order, the box is the rainbow your-pick card below instead. -->
       {#if !data.order && (data.closesAt || address)}
-        <section class="pbox">
+        <section class="pbox left">
           {@render boxFrame()}
           {#if data.closesAt}
             <p class="pbox-note countdown">
@@ -843,7 +843,7 @@
       <span class="gh-line" aria-hidden="true"></span>
       <span class="gh-tag"><h2 class="txt gh-title">indie games</h2></span>
     </div>
-    <p class="gh-sub">
+    <p class="gh-sub end">
       <span class="gh-sub-t">
         pick any {GAME_PICK_COUNT}{gamePicks.length ? ` (${gamePicks.length}/${GAME_PICK_COUNT})` : ''}
       </span>
@@ -1311,6 +1311,7 @@
   }
   .title.big {
     font-size: calc(64px * var(--scale));
+    min-height: 1.14em; /* the height it has once the wiggle starts */
   }
   /* triple selector: has to out-rank .lede (max-width) and .lede.center
      (margin), which both come later in this sheet */
@@ -1598,11 +1599,12 @@
     .picked-card {
       flex-direction: column;
       gap: calc(18px * var(--scale));
-      text-align: center;
     }
-    .picked-info {
-      align-items: center;
-      text-align: center;
+    .picked-info,
+    .picked-card.stack .picked-info {
+      width: 100%;
+      align-items: flex-start;
+      text-align: left;
     }
   }
 
@@ -1663,6 +1665,10 @@
   .rainbow-box.gray {
     background-image: none;
     background-color: #d9d4d8;
+  }
+  .pbox.left {
+    align-items: flex-start;
+    text-align: left;
   }
   .pbox-note {
     margin: 0;
@@ -1737,15 +1743,17 @@
   .gh-line img {
     display: none; /* kept in the DOM for the landing-parity markup */
   }
-  /* the pick-note, centered on its own line under the header row */
+  /* the pick-note, on its own line under the header's tag */
   .gh-sub {
     margin: calc(2px * var(--scale)) 0 calc(16px * var(--scale));
-    text-align: center;
     display: flex;
     align-items: baseline;
-    justify-content: center;
+    justify-content: flex-start;
     gap: calc(16px * var(--scale));
     flex-wrap: wrap;
+  }
+  .gh-sub.end {
+    justify-content: flex-end;
   }
   .gh-sub-t {
     opacity: 0.5;
@@ -2219,6 +2227,9 @@
     align-items: center;
     gap: calc(24px * var(--scale));
   }
+  .m-actions .cta {
+    flex: none;
+  }
   /* item step: big fixed figure column, roomy gutter, info stack on the right */
   .modal.duo {
     display: grid;
@@ -2564,22 +2575,16 @@
     cursor: default;
   }
 
-  /* narrow screens: the two columns stack, everything centers */
+  /* narrow screens: the two columns stack, the picture centered over the text */
   @media (max-width: 599px) {
     .modal.duo {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
       row-gap: calc(20px * var(--scale));
     }
     .modal.duo .m-body {
-      align-items: center;
-      text-align: center;
-    }
-    .modal.duo .m-addr {
-      align-items: center;
-      text-align: center;
+      width: 100%;
     }
     /* the page stays put behind an open popup */
     :global(html:has(.overlay)) {
@@ -2647,9 +2652,8 @@
     }
     .addr-foot {
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: calc(18px * var(--scale));
-      text-align: center;
     }
     .cta {
       min-height: 48px;
