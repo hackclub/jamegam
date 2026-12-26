@@ -717,6 +717,14 @@
     you can suggest prizes using
     <a href="https://forms.hackclub.com/jame-gam-prize-suggestion" target="_blank" rel="noopener">this form</a>!
   </p>
+  <!-- everyone but US addresses; signed out counts as abroad -->
+  {#if abroad}
+    <p class="suggest-note suggest-top">
+      <button class="addr-edit customs-q" type="button" onclick={() => (modal = { kind: 'customs' })}>
+        will i have to pay customs?
+      </button>
+    </p>
+  {/if}
   <section class="group">
     <!-- "how it works"-style header: tag at the left, line trailing right -->
     <div class="gh">
@@ -876,6 +884,7 @@
       class:duo={modal.kind === 'item' || modal.kind === 'game'}
       class:wide-fig={modal.kind === 'item' && WIDE_FIG.has(modal.p?.src)}
       class:addr={modal.kind === 'address'}
+      class:customs-pop={modal.kind === 'customs'}
       role="dialog"
       aria-modal="true"
       tabindex="-1"
@@ -951,6 +960,30 @@
               {submitting ? 'saving...' : data.order ? 'update my order!' : 'sounds good!'}
             </button>
           </div>
+        </div>
+      {:else if modal.kind === 'customs'}
+        <!-- copy is Augie's, verbatim -->
+        <div class="m-body customs-info">
+          <p class="m-name">will i have to pay customs?</p>
+          <p>
+            it depends on the prize, but probably not! hack club can't cover customs, so we try to
+            ship from within your country.
+          </p>
+          <ul>
+            <li><b>digital prizes (games, software, etc):</b> no customs</li>
+            <li>
+              <b>blahaj, thumby, hack club magazine, or any shirt:</b> probably, if you're outside
+              the US, because these will usually ship from within the US
+            </li>
+            <li>
+              <b>everything else:</b> probably not! if we can't ship from within your country, we'll
+              check with you first.
+            </li>
+          </ul>
+          <p>
+            stickers will also ship from the US, so they may be subject to customs. you can choose
+            not to get them if you'd prefer!
+          </p>
         </div>
       {:else if modal.kind === 'games-confirm'}
         <!-- confirm step: one centered column -->
@@ -2186,6 +2219,34 @@
     margin: 0;
     font-size: var(--t-title);
     line-height: 1.05;
+  }
+  /* the customs explainer, opened from the link above the grid */
+  .modal.customs-pop {
+    max-width: min(calc(960px * var(--scale)), 94vw);
+  }
+  .customs-info {
+    line-height: 1.35;
+  }
+  .customs-info .m-name {
+    padding-right: 1em; /* clear of the x */
+  }
+  .customs-info p,
+  .customs-info ul {
+    margin: 0;
+  }
+  .customs-info > p:not(.m-name),
+  .customs-info li {
+    color: rgba(80, 75, 73, 0.75);
+  }
+  .customs-info b {
+    font-weight: inherit;
+    color: var(--ink);
+  }
+  .customs-info ul {
+    list-style: '- ';
+    padding-left: 1em;
+    display: grid;
+    gap: calc(12px * var(--scale));
   }
   /* "check it out on steampowered.com" - lead-in in lighter gray, only the
      domain underlined (ink text, light gray underline), doodled out-arrow */
