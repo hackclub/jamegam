@@ -245,7 +245,7 @@
     return (((h % 9) + 9) % 9) - 4; // -4..4 deg
   }
 
-  // "you have [3 days, 2 hours, 5 minutes, and 12 seconds] to pick your prize!"
+  // "the prize shop will close in [3 days, 2 hours, 5 minutes and 12 seconds]!"
   // (null closesAt = they haven't been DMed, so there's no clock to render)
   const countdown = $derived.by(() => {
     if (!data.closesAt) return '';
@@ -689,8 +689,8 @@
      doesn't change size as it ticks -->
 {#snippet timeLeft()}
   <span class="cd">
-    <span class="off" aria-hidden="true">you have {countdown.replace(/\d+/g, '00').replace(/(day|hour|minute|second)\b/g, '$1s')} to pick your prize!</span>
-    <span>you have <span class="cd-time">{countdown}</span> to pick your prize!</span>
+    <span class="off" aria-hidden="true">the prize shop will close in {countdown.replace(/\d+/g, '00').replace(/(day|hour|minute|second)\b/g, '$1s')}!</span>
+    <span>the prize shop will close in <span class="cd-time">{countdown}</span>!</span>
   </span>
 {/snippet}
 
